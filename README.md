@@ -1,15 +1,13 @@
 # Bose-Einstein vs Fermi-Dirac statistics simulator
 
-A C program that compares how bosons and fermions occupy energy states and applies the same Fermi-Dirac statistics to electrons in semiconductors, p-n junctions and diodes. It writes CSV files and checks itself against analytic results.
+A single C file that compares how bosons and fermions occupy energy states and applies the same Fermi-Dirac statistics to electrons in semiconductors, p-n junctions and diodes. It writes CSV files and checks itself against analytic results. `plot.py` draws six figures from the CSVs.
 
 ## Build and run
 
-    make              build the simulator and the tests
-    make test         run the 65 checks
-    make run          run every mode, CSVs go to ./out
-    make plots        draw figures from ./out (needs python3, numpy, pandas, matplotlib)
-
-    build/quantum_stats <mode> [options]
+    gcc -O2 -o quantum_stats quantum_stats.c -lm
+    ./quantum_stats selftest        run the 65 checks
+    ./quantum_stats all             run every mode, CSVs go to ./out
+    python3 plot.py out             draw the figures (needs numpy, pandas, matplotlib)
 
 ## Modes
 
@@ -25,7 +23,8 @@ A C program that compares how bosons and fermions occupy energy states and appli
 | pn | p-n junction: built-in voltage, depletion width, Poisson solver |
 | diode | diode I-V with diffusion and recombination current |
 | menu | interactive menu |
-| all | everything except the menu |
+| all | everything except the menu and selftest |
+| selftest | checks against analytic results |
 
 ## Options
 
@@ -40,15 +39,3 @@ A C program that compares how bosons and fermions occupy energy states and appli
     -Rs X        series resistance in Ohm (default 0)
     -area X      diode area in cm^2 (default 1e-4)
     -dEt X       trap level in eV (default 0)
-
-## Layout
-
-    include/      headers
-    src/core      random numbers
-    src/physics   models, no printing or file output
-    src/report    runs a model, prints a summary, writes CSVs
-    src/app       main, option parsing, menu
-    tests/        one test file per physics module
-    tools/        plot.py, check_deps.sh (make check)
-
-Each layer includes only headers from the layers below it.
